@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added - 视频解决方案回调支持大模型证据
+
+#### VideoSolutionCallbackEvidenceV2Response 新增字段
+- `Llm` (*VideoSolutionCallbackLlmEvidenceV2Response) - 大模型检测结果
+
+#### 新增结构体
+- `VideoSolutionCallbackLlmEvidenceV2Response` - 大模型检测结果
+  - `Videos` ([]VideoSolutionCallbackLlmEvidenceUnitV2Response) - 视频维度大模型证据列表
+- `VideoSolutionCallbackLlmEvidenceUnitV2Response` - 大模型证据单元
+  - `SubLabel` (string) - 标签 code
+  - `Explain` (string) - 命中说明
+  - `Keyword` (string) - 命中关键词
+  - `IsLlmCheck` (bool) - true: 大小模型融合检测；false: 小模型标签证据补充
+  - `LlmStatus` (int) - 大模型调用状态：1-成功，2-失败
+  - `LlmFailureReason` (int) - 大模型失败原因（errorCode 原始值），成功时为 nil
+
 ### Added - 图片检测响应字段补齐
 
 #### ImageV5Result 新增字段

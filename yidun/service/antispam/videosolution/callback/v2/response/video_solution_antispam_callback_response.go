@@ -64,10 +64,29 @@ type VideoSolutionImageFailUnitResponse struct {
 }
 
 type VideoSolutionCallbackEvidenceV2Response struct {
-	Text   *TextCallbackUnitV2                        `json:"text,omitempty"`
-	Images *[]ImageCallbackUnitV2                     `json:"images,omitempty"`
-	Audio  *response.AudioAntispamCallbackV4Response  `json:"audio,omitempty"`
-	Video  *response2.VideoCallbackAntispamV4Response `json:"video,omitempty"`
+	Text   *TextCallbackUnitV2                         `json:"text,omitempty"`
+	Images *[]ImageCallbackUnitV2                      `json:"images,omitempty"`
+	Audio  *response.AudioAntispamCallbackV4Response   `json:"audio,omitempty"`
+	Video  *response2.VideoCallbackAntispamV4Response  `json:"video,omitempty"`
+	Llm    *VideoSolutionCallbackLlmEvidenceV2Response `json:"llm,omitempty"` // 大模型检测结果
+}
+
+// VideoSolutionCallbackLlmEvidenceV2Response 大模型检测结果
+type VideoSolutionCallbackLlmEvidenceV2Response struct {
+	Videos *[]VideoSolutionCallbackLlmEvidenceUnitV2Response `json:"videos,omitempty"` // 视频维度大模型证据列表
+}
+
+// VideoSolutionCallbackLlmEvidenceUnitV2Response 大模型证据单元
+type VideoSolutionCallbackLlmEvidenceUnitV2Response struct {
+	SubLabel *string `json:"subLabel,omitempty"` // 标签code
+	Explain  *string `json:"explain,omitempty"`  // 命中说明
+	Keyword  *string `json:"keyword,omitempty"`  // 命中关键词
+	// isLlmCheck true: 大小模型融合检测; false: 小模型标签证据补充
+	IsLlmCheck *bool `json:"isLlmCheck,omitempty"`
+	// llmStatus 大模型调用状态：1-成功，2-失败
+	LlmStatus *int `json:"llmStatus,omitempty"`
+	// llmFailureReason 大模型失败原因（errorCode原始值），成功时为null
+	LlmFailureReason *int `json:"llmFailureReason,omitempty"`
 }
 
 type VideoSolutionCallbackReviewEvidenceV2Response struct {
@@ -101,11 +120,11 @@ type VideoSolutionCallbackReviewEvidenceVideoV2Response struct {
 	Description *string `json:"description,omitempty"`
 }
 type CensorLabelInfoV2Response struct {
-	Code        *string `json:"code,omitempty"`
-	Desc        *string `json:"desc,omitempty"`
-	Name        *string `json:"name,omitempty"`
-	ParentLabelId       *string `json:"parentLabelId,omitempty"`       // The name of the label
-    Depth       *int    `json:"depth,omitempty"`       // The name of the label
+	Code          *string `json:"code,omitempty"`
+	Desc          *string `json:"desc,omitempty"`
+	Name          *string `json:"name,omitempty"`
+	ParentLabelId *string `json:"parentLabelId,omitempty"` // The name of the label
+	Depth         *int    `json:"depth,omitempty"`         // The name of the label
 }
 
 type ImageCallbackUnitV2 struct {
@@ -141,7 +160,7 @@ type SubLabelDetails struct {
 	LibInfos  []AntispamInfo `json:"libInfos,omitempty"`  // 反垃圾自定义图片名单结果
 	HitInfos  []AntispamInfo `json:"hitInfos,omitempty"`  // 反垃圾其他命中信息
 	Anticheat *AnticheatInfo `json:"anticheat,omitempty"` // 反作弊结果
-	Llm       *LlmKeyWord   `json:"llm,omitempty"`       // 大模型命中的关键词
+	Llm       *LlmKeyWord    `json:"llm,omitempty"`       // 大模型命中的关键词
 }
 
 // LlmKeyWord 大模型命中的关键词
@@ -154,17 +173,17 @@ type AnticheatInfo struct {
 }
 
 type AntispamInfo struct {
-	Word     *string  `json:"word,omitempty"`     // 自定义敏感词
-	Entity   *string  `json:"entity,omitempty"`   // 自定义图片名单url
-	HitCount *int     `json:"hitCount,omitempty"` // 自定义图片名单命中次数
-	Value    *string  `json:"value,omitempty"`
-	Group    *string  `json:"group,omitempty"`
-	X1       *float32 `json:"x1,omitempty"` // 坐标左上一个 右下一个
-	Y1       *float32 `json:"y1,omitempty"`
-	X2       *float32 `json:"x2,omitempty"`
-	Y2       *float32 `json:"y2,omitempty"`
-	StrategyGroupName *string `json:"strategyGroupName,omitempty"`
-    StrategyGroupId *int64 `json:"strategyGroupId,omitempty"`
+	Word              *string  `json:"word,omitempty"`     // 自定义敏感词
+	Entity            *string  `json:"entity,omitempty"`   // 自定义图片名单url
+	HitCount          *int     `json:"hitCount,omitempty"` // 自定义图片名单命中次数
+	Value             *string  `json:"value,omitempty"`
+	Group             *string  `json:"group,omitempty"`
+	X1                *float32 `json:"x1,omitempty"` // 坐标左上一个 右下一个
+	Y1                *float32 `json:"y1,omitempty"`
+	X2                *float32 `json:"x2,omitempty"`
+	Y2                *float32 `json:"y2,omitempty"`
+	StrategyGroupName *string  `json:"strategyGroupName,omitempty"`
+	StrategyGroupId   *int64   `json:"strategyGroupId,omitempty"`
 }
 type TextCallbackUnitV2 struct {
 	TaskID       *string        `json:"taskId,omitempty"`
@@ -198,8 +217,8 @@ type TextCheckResultAntispamSubLabelDetail struct {
 	HitInfos  *[]AntispamSubLabelDetailHitInfo `json:"hitInfos,omitempty"`
 }
 type AntispamSubLabelDetailKeyword struct {
-	Word *string `json:"word,omitempty"`
-	StrategyGroupId *int64 `json:"strategyGroupId,omitempty"`
+	Word              *string `json:"word,omitempty"`
+	StrategyGroupId   *int64  `json:"strategyGroupId,omitempty"`
 	StrategyGroupName *string `json:"strategyGroupName,omitempty"`
 }
 
@@ -226,6 +245,6 @@ type AntispamSubLabelDetailHitInfoPosition struct {
 
 type CensorExtensionResult struct {
 	QualityInspectionTaskId *string `json:"qualityInspectionTaskId,omitempty"` // 质检任务ID
-	QualityInspectionType   *int `json:"qualityInspectionType,omitempty"` // 质检任务ID
-	InspTaskCreateTime       *int64  `json:"inspTaskCreateTime,omitempty"`      // 质检任务创建时间，毫秒时间戳
+	QualityInspectionType   *int    `json:"qualityInspectionType,omitempty"`   // 质检任务ID
+	InspTaskCreateTime      *int64  `json:"inspTaskCreateTime,omitempty"`      // 质检任务创建时间，毫秒时间戳
 }
