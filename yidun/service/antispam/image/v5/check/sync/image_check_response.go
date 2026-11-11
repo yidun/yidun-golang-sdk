@@ -217,10 +217,18 @@ type SubLabelDetails struct {
 	LibInfos *[]AntispamInfo `json:"libInfos,omitempty"`
 	// 反垃圾其他命中信息
 	HitInfos *[]AntispamInfo `json:"hitInfos,omitempty"`
+	// 命中的用户自定义规则信息
+	Rules []*ImageV5SubLabelRule `json:"rules,omitempty"`
 	// 反作弊结果
 	Anticheat *AnticheatInfo `json:"anticheat,omitempty"`
 	// 大模型命中的关键词
 	Llm *LlmKeyWord `json:"llm,omitempty"`
+}
+
+// ImageV5SubLabelRule 图片子标签命中的用户自定义规则
+type ImageV5SubLabelRule struct {
+	Name   *string `json:"name,omitempty"`
+	RuleId *int64  `json:"ruleId,omitempty"`
 }
 
 // LlmKeyWord 大模型命中的关键词

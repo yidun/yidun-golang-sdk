@@ -64,3 +64,137 @@ func TestImageCheckResponseUnmarshalLlmExtension(t *testing.T) {
 		t.Fatalf("extension-only response should keep keyword nil, got %q", *details.Llm.Keyword)
 	}
 }
+
+func TestImageCheckResponseUnmarshalRuleID(t *testing.T) {
+	const responseJSON = `{"result":[{"antispam":{"labels":[{"subLabels":[{"details":{"rules":[{"name":"规则A","ruleId":9007199254740993}]}}]}]}}]}`
+
+	var response ImageCheckResponse
+	if err := json.Unmarshal([]byte(responseJSON), &response); err != nil {
+		t.Fatalf("unmarshal image check response: %v", err)
+	}
+
+	rule := firstImageRule(t, &response)
+	if rule.Name == nil {
+		t.Fatal("rule name should not be nil")
+	}
+	if got := *rule.Name; got != "规则A" {
+		t.Fatalf("unexpected rule name: got %q, want %q", got, "规则A")
+	}
+	if rule.RuleId == nil {
+		t.Fatal("rule ID should not be nil")
+	}
+	if got := *rule.RuleId; got != 9007199254740993 {
+		t.Fatalf("unexpected rule ID: got %d, want %d", got, int64(9007199254740993))
+	}
+}
+
+func TestImageCheckResponseRuleIDCompatibility(t *testing.T) {
+	t.Run("RuleIDMissing", func(t *testing.T) {
+		const responseJSON = `{"result":[{"antispam":{"labels":[{"subLabels":[{"details":{"rules":[{"name":"旧规则"}]}}]}]}}]}`
+
+		var response ImageCheckResponse
+		if err := json.Unmarshal([]byte(responseJSON), &response); err != nil {
+			t.Fatalf("unmarshal image check response: %v", err)
+		}
+
+		rule := firstImageRule(t, &response)
+		if rule.Name == nil || *rule.Name != "旧规则" {
+			t.Fatalf("unexpected rule name: %v", rule.Name)
+		}
+		if rule.RuleId != nil {
+			t.Fatalf("missing rule ID should stay nil, got %d", *rule.RuleId)
+		}
+	})
+
+	t.Run("RulesNull", func(t *testing.T) {
+		const responseJSON = `{"result":[{"antispam":{"labels":[{"subLabels":[{"details":{"rules":null}}]}]}}]}`
+
+		var response ImageCheckResponse
+		if err := json.Unmarshal([]byte(responseJSON), &response); err != nil {
+			t.Fatalf("unmarshal image check response with null rules: %v", err)
+		}
+
+		details := firstImageDetails(t, &response)
+		if details.Rules != nil {
+			t.Fatalf("null rules should stay nil, got %#v", details.Rules)
+		}
+	})
+
+	t.Run("RuleIDNull", func(t *testing.T) {
+		const responseJSON = `{"result":[{"antispam":{"labels":[{"subLabels":[{"details":{"rules":[{"name":"旧规则","ruleId":null}]}}]}]}}]}`
+
+		var response ImageCheckResponse
+		if err := json.Unmarshal([]byte(responseJSON), &response); err != nil {
+			t.Fatalf("unmarshal image check response with null rule ID: %v", err)
+		}
+
+		rule := firstImageRule(t, &response)
+		if rule.RuleId != nil {
+			t.Fatalf("null rule ID should stay nil, got %d", *rule.RuleId)
+		}
+	})
+
+	t.Run("RulesMissing", func(t *testing.T) {
+		const responseJSON = `{"result":[{"antispam":{"labels":[{"subLabels":[{"details":{}}]}]}}]}`
+
+		var response ImageCheckResponse
+		if err := json.Unmarshal([]byte(responseJSON), &response); err != nil {
+			t.Fatalf("unmarshal image check response without rules: %v", err)
+		}
+
+		details := firstImageDetails(t, &response)
+		if details.Rules != nil {
+			t.Fatalf("missing rules should stay nil, got %#v", details.Rules)
+		}
+	})
+
+	t.Run("DetailsMissing", func(t *testing.T) {
+		const responseJSON = `{"result":[{"antispam":{"labels":[{"subLabels":[{}]}]}}]}`
+
+		var response ImageCheckResponse
+		if err := json.Unmarshal([]byte(responseJSON), &response); err != nil {
+			t.Fatalf("unmarshal image check response without details: %v", err)
+		}
+
+		subLabel := firstImageSubLabel(t, &response)
+		if subLabel.Details != nil {
+			t.Fatalf("missing details should stay nil, got %#v", subLabel.Details)
+		}
+	})
+}
+
+func firstImageRule(t *testing.T, response *ImageCheckResponse) *ImageV5SubLabelRule {
+	t.Helper()
+
+	details := firstImageDetails(t, response)
+	if len(details.Rules) != 1 {
+		t.Fatalf("unexpected rules: %#v", details.Rules)
+	}
+	if details.Rules[0] == nil {
+		t.Fatal("rule should not be nil")
+	}
+	return details.Rules[0]
+}
+
+func firstImageDetails(t *testing.T, response *ImageCheckResponse) *SubLabelDetails {
+	t.Helper()
+
+	subLabel := firstImageSubLabel(t, response)
+	if subLabel.Details == nil {
+		t.Fatal("details should not be nil")
+	}
+	return subLabel.Details
+}
+
+func firstImageSubLabel(t *testing.T, response *ImageCheckResponse) *ImageV5SubLabelDetail {
+	t.Helper()
+
+	if response.Result == nil || len(*response.Result) != 1 || (*response.Result)[0].Antispam == nil {
+		t.Fatalf("unexpected result: %#v", response.Result)
+	}
+	labels := (*response.Result)[0].Antispam.Labels
+	if labels == nil || len(*labels) != 1 || (*labels)[0].SubLabels == nil || len(*(*labels)[0].SubLabels) != 1 {
+		t.Fatalf("unexpected image labels: %#v", labels)
+	}
+	return &(*(*labels)[0].SubLabels)[0]
+}

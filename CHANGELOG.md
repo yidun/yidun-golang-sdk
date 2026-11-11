@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added - 图片检测规则 ID
+
+#### SubLabelDetails 新增字段
+- `Rules` ([]*ImageV5SubLabelRule) - 命中的用户自定义规则列表
+
+#### 新增结构体
+- `ImageV5SubLabelRule` - 图片命中规则
+  - `Name` (*string) - 规则名称
+  - `RuleId` (*int64) - 规则唯一 ID
+
 ### Added - 视频解决方案回调支持大模型证据
 
 #### VideoSolutionCallbackEvidenceV2Response 新增字段
