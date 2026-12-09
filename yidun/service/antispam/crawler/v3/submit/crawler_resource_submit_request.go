@@ -135,8 +135,8 @@ func (c *CrawlerResourceSubmitV3Request) GetBusinessCustomSignParams() map[strin
 
 func (c *CrawlerResourceSubmitV3Request) ValidateParam() error {
 	invalidParams := validation.ErrInvalidParams{Context: "CrawlerResourceSubmitV3Request"}
-	if c.Url != nil && len(*c.Url) > 1024 {
-		invalidParams.Add(validation.NewErrParamMaxLen("url最长1024个字符", 1024, strconv.Itoa(len(*c.Url))))
+	if c.Url != nil && len(*c.Url) > 10000 {
+		invalidParams.Add(validation.NewErrParamMaxLen("url最长10000个字符", 10000, strconv.Itoa(len(*c.Url))))
 	}
 	if c.CallbackUrl != nil && len(*c.CallbackUrl) > 1024 {
 		invalidParams.Add(validation.NewErrParamMaxLen("callbackUrl最长1024个字符", 1024, strconv.Itoa(len(*c.CallbackUrl))))
